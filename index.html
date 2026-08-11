@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Kumon Sound Track Notice Generator</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Microsoft JhengHei', 'PingFang TC', 'Noto Sans TC', sans-serif;
+            background: linear-gradient(135deg, #1a56db 0%, #7c3aed 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 20px 15px;
+        }
+        
+        .container {
+            background: rgba(255,255,255,0.97);
+            border-radius: 20px;
+            padding: 24px 18px;
+            max-width: 720px;
+            width: 100%;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+        }
+        
+        .browser-tip {
+            background: #fef3c7;
+            border: 1px solid #f59e0b;
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin-bottom: 18px;
+            font-size: 0.85em;
+            color: #92400e;
+            display: none;
+        }
+        
+        .browser-tip.show { display: block; }
+        .browser-tip strong { color: #b45309; }
+        
+        .tip-steps {
+            margin-top: 8px;
+            padding-left: 20px;
+            font-size: 0.9em;
+        }
+        
+        .tip-steps li { margin-bottom: 4px; }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 14px;
+            border-bottom: 2px solid #e0e7ff;
+        }
+        
+        .logo { font-size: 2em; margin-bottom: 4px; }
+        
+        h1 {
+            color: #1e3a5f;
+            font-size: 1.3em;
+            margin-bottom: 4px;
+        }
+        
+        .subtitle {
+            color: #6b7280;
+            font-size: 0.82em;
+        }
+        
+        .form-group {
+            margin-bottom: 16px;
+        }
+        
+        label {
+            display: block;
+            font-weight: bold;
+            color: #374151;
+            margin-bottom: 6px;
+            font-size: 0.88em;
+        }
+        
+        label .required { color: #dc2626; }
+        
+        input[type="text"] {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #d1d5db;
+            border-radius: 10px;
+            font-size: 16px;
+            font-family: inherit;
+            background: #fff;
+            -webkit-appearance: none;
+            outline: none;
+        }
+        
+        input[type="text"]:focus {
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79,70,229,0.15);
+        }
+        
+        select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #d1d5db;
+            border-radius: 10px;
+            font-size: 16px;
+            font-family: inherit;
+            background: #fff;
+            outline: none;
+            min-height: 48px;
+        }
+        
+        select:focus {
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79,70,229,0.15);
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        
+        .auto-info {
+            background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%);
+            border-radius: 12px;
+            padding: 14px 16px;
+            margin-bottom: 18px;
+            border-left: 4px solid #4f46e5;
+        }
+        
+        .auto-info.hidden { display: none; }
+        
+        .auto-info-title {
+            font-weight: bold;
+            color: #312e81;
+            margin-bottom: 10px;
+            font-size: 0.88em;
+        }
+        
+        .auto-info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 0;
+            border-bottom: 1px dashed #c7d2fe;
+        }
+        
+        .auto-info-row:last-child { border-bottom: none; }
+        
+        .auto-info-label {
+            font-weight: 600;
+            color: #4338ca;
+            font-size: 0.82em;
+        }
+        
+        .auto-info-value {
+            color: #1f2937;
+            font-size: 0.85em;
+            word-break: break-all;
+            text-align: right;
+            flex: 1;
+            margin-left: 10px;
+            font-family: 'Courier New', monospace;
+            background: rgba(255,255,255,0.7);
+            padding: 2px 8px;
+            border-radius: 5px;
+        }
+        
+        .btn-generate {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.05em;
+            font-weight: bold;
+            cursor: pointer;
+            margin-bottom: 16px;
+            -webkit-appearance: none;
+        }
+        
+        .btn-generate:active { opacity: 0.85; }
+        
+        .result-box {
+            background: #f5f3ff;
+            border-radius: 14px;
+            padding: 16px;
+            border: 2px solid #c4b5fd;
+            display: none;
+        }
+        
+        .result-box.show { display: block; }
+        
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        
+        .result-title {
+            font-size: 0.95em;
+            font-weight: bold;
+            color: #5b21b6;
+        }
+        
+        .result-text {
+            background: white;
+            border-radius: 10px;
+            padding: 16px;
+            line-height: 1.8;
+            color: #1f2937;
+            font-size: 0.92em;
+            white-space: pre-wrap;
+            border: 1px solid #ddd6fe;
+            word-break: break-word;
+        }
+        
+        .result-text .highlight {
+            color: #4f46e5;
+            font-weight: bold;
+        }
+        
+        .result-text .highlight-key {
+            color: #dc2626;
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+            background: #fef2f2;
+            padding: 1px 5px;
+            border-radius: 4px;
+        }
+        
+        .result-text .highlight-link {
+            color: #059669;
+            font-weight: bold;
+            text-decoration: underline;
+        }
+        
+        .btn-copy {
+            padding: 10px 18px;
+            background: #10b981;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.88em;
+            font-weight: bold;
+            cursor: pointer;
+            -webkit-appearance: none;
+        }
+        
+        .btn-copy:active { opacity: 0.85; }
+        .btn-copy.copied { background: #3b82f6; }
+        
+        .footer-note {
+            text-align: center;
+            margin-top: 16px;
+            padding-top: 12px;
+            border-top: 1px solid #e5e7eb;
+            color: #9ca3af;
+            font-size: 0.75em;
+        }
+        
+        @media (max-width: 480px) {
+            body { padding: 16px 12px; }
+            .container { padding: 20px 14px; }
+            .form-row { grid-template-columns: 1fr; gap: 0; }
+            h1 { font-size: 1.15em; }
+            .auto-info-row { flex-direction: column; align-items: flex-start; }
+            .auto-info-value { margin-left: 0; margin-top: 3px; text-align: left; width: 100%; }
+            .result-header { flex-direction: column; align-items: stretch; }
+            .btn-copy { width: 100%; padding: 12px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="browser-tip" id="browserTip">
+            <strong>Tip: You are using an in-app browser</strong><br>
+            For the best experience, open this page in Safari:<br>
+            <ol class="tip-steps">
+                <li>Tap the Share button in the top-right corner</li>
+                <li>Select "Open in Safari"</li>
+            </ol>
+        </div>
+        
+        <div class="header">
+            <div class="logo">📚</div>
+            <h1>Kumon Sound Track Notice Generator</h1>
+            <p class="subtitle">One-click parent notification generator</p>
+        </div>
+        
+        <div class="form-group">
+            <label>Student Name <span class="required">*</span></label>
+            <input type="text" id="studentName" placeholder="Enter student name" autocomplete="off">
+        </div>
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label>Subject <span class="required">*</span></label>
+                <select id="subjectSelect">
+                    <option value="">-- Select --</option>
+                    <option value="all">All Subjects</option>
+                    <option value="chi_all">CHI All Lv.</option>
+                    <option value="erp_all">ERP All Lv.</option>
+                    <option value="efl_all">EFL All Lv.</option>
+                    <option value="chi">CHI (Chinese)</option>
+                    <option value="erp">ERP</option>
+                    <option value="efl">EFL (English)</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>Level (Lv) <span class="required">*</span></label>
+                <select id="levelSelect">
+                    <option value="">-- Select subject first --</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="auto-info hidden" id="autoInfo">
+            <div class="auto-info-title">🔐 Auto-matched Info</div>
+            <div class="auto-info-row">
+                <span class="auto-info-label">Website</span>
+                <span class="auto-info-value" id="displayLink">-</span>
+            </div>
+            <div class="auto-info-row">
+                <span class="auto-info-label">Password</span>
+                <span class="auto-info-value" id="displayKey">-</span>
+            </div>
+            <div class="auto-info-row">
+                <span class="auto-info-label">Subject / Level</span>
+                <span class="auto-info-value" id="displaySubject">-</span>
+            </div>
+        </div>
+        
+        <button class="btn-generate" onclick="generateText()">
+            ✨ Generate Notice
+        </button>
+        
+        <div class="result-box" id="resultBox">
+            <div class="result-header">
+                <div class="result-title">📄 Generated Notice</div>
+                <button class="btn-copy" id="copyBtn" onclick="copyText()">
+                    📋 Copy Text
+                </button>
+            </div>
+            <div class="result-text" id="resultText"></div>
+        </div>
+        
+        <div class="footer-note">
+            Website: audio.kumonlearning.com.hk
+        </div>
+    </div>
+
+    <script>
+        var ua = navigator.userAgent.toLowerCase();
+        if (ua.indexOf('micromessenger') !== -1 || ua.indexOf('whatsapp') !== -1 || ua.indexOf('fb_iab') !== -1 || ua.indexOf('instagram') !== -1 || ua.indexOf('line') !== -1) {
+            document.getElementById('browserTip').classList.add('show');
+        }
+        
+        var chiPasswordMap = {
+            "7A": "chi7a", "6A": "chi6a", "5A": "chi5a", "4A": "chi4a", "3A": "chi3a", "2A": "chi2a",
+            "AI": "chia1", "AII": "chia2", "BI": "chib1", "BII": "chib2", "CI": "chic1", "CII": "chic2",
+            "DI": "chid1", "DII": "chid2", "EI": "chie1", "EII": "chie2", "FI": "chif1", "FII": "chif2",
+            "GI": "chig1", "GII": "chig2", "HI": "chih1", "HII": "chih2", "I1": "chii1", "I2": "chii2"
+        };
+        
+        var erpPasswordMap = {
+            "7A": "erp7a", "6A": "erp6a", "5A": "erp5a", "4A": "erp4a", "3A": "erp3a", "2A": "erp2a",
+            "AI": "erpa1", "AII": "erpa2", "BI": "erpb1", "BII": "erpb2", "CI": "erpc1", "CII": "erpc2",
+            "DI": "erpd1", "DII": "erpd2", "EI": "erpe1", "EII": "erpe2", "FI": "erpf1", "FII": "erpf2"
+        };
+        
+        var subjectData = {
+            all: { 
+                name: "All Subjects", 
+                password: "learningaudio",
+                levelRange: "CHI 7A - I2, ERP 7A - FII, EFL 7A - O, EFL DT&AT",
+                isAllLevel: true,
+                levels: []
+            },
+            chi_all: { 
+                name: "CHI All Lv.", 
+                password: "chiaudio",
+                levelRange: "CHI Level 7A - I2",
+                isAllLevel: true,
+                levels: []
+            },
+            erp_all: { 
+                name: "ERP All Lv.", 
+                password: "erpaudio",
+                levelRange: "ERP Level 7A - FII",
+                isAllLevel: true,
+                levels: []
+            },
+            efl_all: { 
+                name: "EFL All Lv.", 
+                password: "eflaudio",
+                levelRange: "EFL Level 7A - O",
+                isAllLevel: true,
+                levels: []
+            },
+            chi: { 
+                name: "CHI (Chinese)", 
+                isAllLevel: false,
+                levels: ["7A","6A","5A","4A","3A","2A","AI","AII","BI","BII","CI","CII","DI","DII","EI","EII","FI","FII","GI","GII","HI","HII","I1","I2"]
+            },
+            erp: { 
+                name: "ERP", 
+                isAllLevel: false,
+                levels: ["7A","6A","5A","4A","3A","2A","AI","AII","BI","BII","CI","CII","DI","DII","EI","EII","FI","FII"]
+            },
+            efl: { 
+                name: "EFL (English)", 
+                isAllLevel: false,
+                levels: ["7A","6A","5A","4A","3A","2A","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O"]
+            }
+        };
+        
+        var UNIFIED_LINK = "audio.kumonlearning.com.hk";
+        
+        var subjectSelect = document.getElementById('subjectSelect');
+        var levelSelect = document.getElementById('levelSelect');
+        var autoInfo = document.getElementById('autoInfo');
+        
+        function getPassword(subjKey, level) {
+            var data = subjectData[subjKey];
+            if (data.isAllLevel) {
+                return data.password;
+            }
+            if (subjKey === 'chi') {
+                return chiPasswordMap[level] || '';
+            }
+            if (subjKey === 'erp') {
+                return erpPasswordMap[level] || '';
+            }
+            if (subjKey === 'efl') {
+                return 'efl' + level.toLowerCase();
+            }
+            return '';
+        }
+        
+        function fillLevelSelect(options, disabled) {
+            while (levelSelect.options.length > 0) {
+                levelSelect.remove(0);
+            }
+            for (var i = 0; i < options.length; i++) {
+                var opt = document.createElement('option');
+                opt.value = options[i].value;
+                opt.text = options[i].text;
+                levelSelect.add(opt);
+            }
+            levelSelect.disabled = !!disabled;
+        }
+        
+        subjectSelect.addEventListener('change', function() {
+            var key = this.value;
+            
+            if (key && subjectData[key]) {
+                var data = subjectData[key];
+                
+                if (data.isAllLevel) {
+                    fillLevelSelect([{ value: 'all', text: 'All Levels' }], true);
+                    document.getElementById('displayKey').textContent = data.password;
+                    document.getElementById('displaySubject').textContent = data.name + ' / All Levels';
+                } else {
+                    var opts = [{ value: '', text: '-- Select --' }];
+                    for (var i = 0; i < data.levels.length; i++) {
+                        opts.push({ value: data.levels[i], text: data.levels[i] });
+                    }
+                    fillLevelSelect(opts, false);
+                    document.getElementById('displayKey').textContent = '-';
+                    document.getElementById('displaySubject').textContent = data.name;
+                }
+                
+                document.getElementById('displayLink').textContent = UNIFIED_LINK;
+                autoInfo.classList.remove('hidden');
+            } else {
+                fillLevelSelect([{ value: '', text: '-- Select subject first --' }], true);
+                autoInfo.classList.add('hidden');
+            }
+        });
+        
+        levelSelect.addEventListener('change', function() {
+            var subjKey = subjectSelect.value;
+            var lvl = this.value;
+            if (subjKey && lvl && !subjectData[subjKey].isAllLevel) {
+                document.getElementById('displayKey').textContent = getPassword(subjKey, lvl);
+                document.getElementById('displaySubject').textContent = subjectData[subjKey].name + ' / ' + lvl;
+            }
+        });
+        
+        function generateText() {
+            var name = document.getElementById('studentName').value.trim();
+            var subjKey = subjectSelect.value;
+            var lvl = levelSelect.value;
+            
+            if (!name) {
+                alert('Please enter student name');
+                return;
+            }
+            if (!subjKey) {
+                alert('Please select a subject');
+                return;
+            }
+            if (!lvl) {
+                alert('Please select a level');
+                return;
+            }
+            
+            var data = subjectData[subjKey];
+            var password = getPassword(subjKey, lvl);
+            
+            var levelText, levelDetail;
+            if (data.isAllLevel) {
+                levelText = 'All Levels';
+                levelDetail = 'Includes: ' + data.levelRange;
+            } else {
+                levelText = lvl;
+                levelDetail = '';
+            }
+            
+            var text = 'Dear Parent,\n\nStudent **' + name + '** is currently studying the following Sound Track:\n\n📘 Subject: **' + data.name + '**\n📐 Level: **' + levelText + '**';
+            
+            if (levelDetail) {
+                text += '\n📝 ' + levelDetail;
+            }
+            
+            text += '\n\n🔑 Password: **' + password + '**\n\n🔗 Website: **' + UNIFIED_LINK + '**\n\nPlease help your child log in to the website above, enter the password, and access the learning audio content.\n\nIf you have any questions, please feel free to contact the instructor.\n\nBest wishes for your learning!';
+            
+            document.getElementById('resultText').innerHTML = text
+                .replace(/\*\*(.+?)\*\*/g, '<span class="highlight">$1</span>')
+                .replace(/🔑 Password: (.+)/g, '🔑 Password: <span class="highlight-key">$1</span>')
+                .replace(/🔗 Website: (.+)/g, '🔗 Website: <span class="highlight-link">$1</span>')
+                .replace(/\n/g, '<br>');
+            
+            document.getElementById('resultBox').classList.add('show');
+            document.getElementById('resultBox').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+        
+        function copyText() {
+            var name = document.getElementById('studentName').value.trim();
